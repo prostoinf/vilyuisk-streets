@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Улицы Вилюйска в именах и лицах — Детский краеведческий тренажер</title>
+<style>
+  :root {
+    --bg: #f0f7ff;
+    --card-bg: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #f59e0b;
+    --hero: #ef4444;
+    --science: #0ea5e9;
+    --state: #10b981;
+    --pioneer: #8b5cf6;
+    --text: #1e293b;
+    --muted: #64748b;
+    --shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.15), 0 8px 10px -6px rgba(37, 99, 235, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #ede9fe 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: linear-gradient(120deg, #1d4ed8, #3b82f6, #0ea5e9);
+    color: white;
+    padding: 24px 16px;
+    text-align: center;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
+    position: relative;
+  }
+
+  .badge-school {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    backdrop-filter: blur(4px);
+  }
+
+  header h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  header p {
+    font-size: 1rem;
+    opacity: 0.95;
+  }
+
+  .score-bar {
+    max-width: 960px;
+    margin: -18px auto 20px;
+    background: white;
+    border-radius: 20px;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 10;
+  }
+
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .rank-badge {
+    background: #fef3c7;
+    color: #b45309;
+    padding: 5px 12px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    border: 2px solid #f59e0b;
+  }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .tab-btn {
+    background: white;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  }
+
+  .tab-btn.active {
+    background: #2563eb;
+    color: white;
+    border-color: #1d4ed8;
+  }
+
+  .section {
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 2px solid #cbd5e1;
+    background: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 0.92rem;
+  }
+
+  .filter-btn.active[data-cat="all"] { background: #334155; color: white; border-color: #334155; }
+  .filter-btn.active[data-cat="hero"] { background: var(--hero); color: white; border-color: var(--hero); }
+  .filter-btn.active[data-cat="science"] { background: var(--science); color: white; border-color: var(--science); }
+  .filter-btn.active[data-cat="state"] { background: var(--state); color: white; border-color: var(--state); }
+  .filter-btn.active[data-cat="pioneer"] { background: var(--pioneer); color: white; border-color: var(--pioneer); }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+  }
+
+  .flip-card {
+    background: transparent;
+    height: 250px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-front, .flip-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 22px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+
+  .flip-front {
+    background: white;
+    border-top: 8px solid var(--primary);
+  }
+
+  .flip-front.hero { border-top-color: var(--hero); }
+  .flip-front.science { border-top-color: var(--science); }
+  .flip-front.state { border-top-color: var(--state); }
+  .flip-front.pioneer { border-top-color: var(--pioneer); }
+
+  .card-icon {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+  }
+
+  .card-street {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .card-cat-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: var(--muted);
+  }
+
+  .flip-hint {
+    margin-top: auto;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .flip-back {
+    background: linear-gradient(145deg, #1e293b, #334155);
+    color: white;
+    transform: rotateY(180deg);
+    justify-content: space-between;
+  }
+
+  .flip-back.hero { background: linear-gradient(145deg, #b91c1c, #ef4444); }
+  .flip-back.science { background: linear-gradient(145deg, #0369a1, #0ea5e9); }
+  .flip-back.state { background: linear-gradient(145deg, #047857, #10b981); }
+  .flip-back.pioneer { background: linear-gradient(145deg, #6d28d9, #8b5cf6); }
+
+  .person-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 6px;
+    width: 100%;
+  }
+
+  .person-fact {
+    font-size: 0.92rem;
+    line-height: 1.4;
+    margin: 8px 0;
+  }
+
+  .learned-badge {
+    background: rgba(255,255,255,0.22);
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* Game panels */
+  .game-box {
+    background: white;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .game-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--primary-dark);
+  }
+
+  .game-subtitle {
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-size: 1rem;
+  }
+
+  .fact-display {
+    background: #f8fafc;
+    border: 3px dashed #93c5fd;
+    border-radius: 18px;
+    padding: 24px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 22px;
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .battle-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .battle-btns { grid-template-columns: 1fr; }
+  }
+
+  .choice-card {
+    background: #eff6ff;
+    border: 3px solid #bfdbfe;
+    border-radius: 18px;
+    padding: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-weight: 700;
+  }
+
+  .choice-card:hover {
+    background: #dbeafe;
+    transform: scale(1.02);
+  }
+
+  .choice-card.correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #15803d;
+  }
+
+  .choice-card.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 600px) {
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+  }
+
+  .opt-btn.correct { background: #22c55e; color: white; border-color: #16a34a; }
+  .opt-btn.wrong { background: #ef4444; color: white; border-color: #dc2626; }
+
+  .feedback-msg {
+    font-weight: 700;
+    font-size: 1.05rem;
+    min-height: 28px;
+    margin: 12px 0;
+  }
+
+  .action-btn {
+    background: linear-gradient(120deg, #f59e0b, #d97706);
+    color: white;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 16px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    transition: 0.2s;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Routes */
+  .routes-list {
+    display: grid;
+    gap: 20px;
+  }
+
+  .route-card {
+    background: white;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    border-left: 10px solid var(--hero);
+  }
+
+  .route-card.r2 { border-left-color: var(--science); }
+  .route-card.r3 { border-left-color: var(--pioneer); }
+
+  .route-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .route-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+
+  .stops-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .stop-pill {
+    background: #f1f5f9;
+    border: 2px solid #cbd5e1;
+    padding: 8px 14px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stop-pill.visited {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #166534;
+  }
+
+  .key-fact-box {
+    background: #fffbeb;
+    border: 2px solid #fde68a;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #92400e;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge-school">МБОУ «Вилюйская гимназия им. И.Л. Кондакова» • НПК «Открытие» • 2026 г.</div>
+  <h1>🗺️ Улицы Вилюйска в именах и лицах</h1>
+  <p>Интерактивный игровой тренажер для юных исследователей родного города</p>
+</header>
+
+<div class="container">
+  <div class="score-bar">
+    <div class="score-item">⭐ Звёзды знаний: <span id="scoreVal">0</span></div>
+    <div class="score-item">📖 Изучено карточек: <span id="learnedVal">0</span> / 20</div>
+    <div class="rank-badge" id="rankBadge">🌱 Новичок-следопыт</div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('cards', this)">🃏 1. Карточки-перевертыши</button>
+    <button class="tab-btn" onclick="switchTab('battle', this)">⚔️ 2. Битва Кондаковых</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">🎯 3. Тест: 10 улиц</button>
+    <button class="tab-btn" onclick="switchTab('routes', this)">🧭 4. Маршруты-квесты</button>
+  </div>
+
+  <!-- РАЗДЕЛ 1: КАРТОЧКИ -->
+  <div id="cards" class="section active">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-cat="all" onclick="filterCards('all', this)">Все категории (20)</button>
+      <button class="filter-btn" data-cat="hero" onclick="filterCards('hero', this)">🎖️ Герои войны</button>
+      <button class="filter-btn" data-cat="science" onclick="filterCards('science', this)">🔬 Наука, культура и просвещение</button>
+      <button class="filter-btn" data-cat="state" onclick="filterCards('state', this)">🏛️ Государственные деятели</button>
+      <button class="filter-btn" data-cat="pioneer" onclick="filterCards('pioneer', this)">📜 Первопроходцы и ссыльные</button>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- РАЗДЕЛ 2: БИТВА КОНДАКОВЫХ -->
+  <div id="battle" class="section">
+    <div class="game-box">
+      <div class="game-title">⚔️ Битва однофамильцев Кондаковых</div>
+      <div class="game-subtitle">В Вилюйске есть две улицы с фамилией Кондаков. Нажми, к кому относится этот факт!</div>
+      <div class="fact-display" id="battleFact">Загрузка факта...</div>
+      <div class="battle-btns">
+        <div class="choice-card" id="btnIvan" onclick="checkBattle('ivan')">
+          <div style="font-size: 2rem; margin-bottom: 6px;">🧪</div>
+          <div>Иван Лаврентьевич Кондаков</div>
+          <div style="font-size: 0.85rem; color: #475569; margin-top: 4px;">Ул. Профессора Кондакова</div>
+        </div>
+        <div class="choice-card" id="btnNikolay" onclick="checkBattle('nikolay')">
+          <div style="font-size: 2rem; margin-bottom: 6px;">🎖️</div>
+          <div>Николай Алексеевич Кондаков</div>
+          <div style="font-size: 0.85rem; color: #475569; margin-top: 4px;">Ул. им. Н. А. Кондакова</div>
+        </div>
+      </div>
+      <div class="feedback-msg" id="battleFeedback"></div>
+      <button class="action-btn" onclick="nextBattle()">Следующий факт →</button>
+    </div>
+  </div>
+
+  <!-- РАЗДЕЛ 3: ТЕСТ -->
+  <div id="quiz" class="section">
+    <div class="game-box">
+      <div class="game-title">🎯 Викторина: 10 улиц Вилюйска</div>
+      <div class="game-subtitle" id="quizProgress">Вопрос 1 из 10</div>
+      <div class="fact-display" id="quizQuestion">Загрузка вопроса...</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="feedback-msg" id="quizFeedback"></div>
+      <button class="action-btn" id="quizNextBtn" onclick="nextQuiz()">Следующий вопрос →</button>
+    </div>
+  </div>
+
+  <!-- РАЗДЕЛ 4: МАРШРУТЫ -->
+  <div id="routes" class="section">
+    <div class="routes-list">
+      <div class="route-card">
+        <div class="route-header">
+          <div class="route-title">🎖️ Маршрут №1. «По следам Героев-земляков»</div>
+          <span class="card-cat-tag">Нажимай на остановки, чтобы отметить</span>
+        </div>
+        <p>Посвящен подвигам уроженцев Вилюйского улуса в годы Великой Отечественной и Гражданской войн.</p>
+        <div class="stops-row">
+          <div class="stop-pill" onclick="toggleStop(this)">1. Ул. Героя Миронова</div>
+          <div class="stop-pill" onclick="toggleStop(this)">2. Ул. Героя Степанова</div>
+          <div class="stop-pill" onclick="toggleStop(this)">3. Ул. им. Н. А. Кондакова</div>
+          <div class="stop-pill" onclick="toggleStop(this)">4. Пл. Победы / 50 лет Обороны города</div>
+        </div>
+        <div class="key-fact-box">
+          <strong>💡 Ключевой факт для экскурсии:</strong> Три Героя Советского Союза из Вилюйского улуса отличились при форсировании крупнейших рек Европы: А. А. Миронов — Днепра, Н. С. Степанов — Южного Буга, Н. А. Кондаков — Одера.
+        </div>
+      </div>
+
+      <div class="route-card r2">
+        <div class="route-header">
+          <div class="route-title">🔬 Маршрут №2. «Вилюйск — колыбель науки и культуры»</div>
+          <span class="card-cat-tag">Нажимай на остановки, чтобы отметить</span>
+        </div>
+        <p>Знакомство с улицами, названными в честь ученых, композиторов, поэтов и педагогов.</p>
+        <div class="stops-row">
+          <div class="stop-pill" onclick="toggleStop(this)">1. Ул. Профессора Кондакова (Гимназия)</div>
+          <div class="stop-pill" onclick="toggleStop(this)">2. Ул. Марка Жиркова</div>
+          <div class="stop-pill" onclick="toggleStop(this)">3. Ул. И. М. Гоголева-Кындыл</div>
+          <div class="stop-pill" onclick="toggleStop(this)">4. Ул. К. С. Чиряева</div>
+        </div>
+        <div class="key-fact-box">
+          <strong>💡 Ключевой факт для экскурсии:</strong> Вилюйск подарил миру изобретателя синтетического каучука И. Л. Кондакова и первого профессионального якутского композитора М. Н. Жиркова.
+        </div>
+      </div>
+
+      <div class="route-card r3">
+        <div class="route-header">
+          <div class="route-title">📜 Маршрут №3. «От острога до города: первопроходцы и ссыльные»</div>
+          <span class="card-cat-tag">Нажимай на остановки, чтобы отметить</span>
+        </div>
+        <p>Исторический центр старого Вилюйска XVII–XIX веков.</p>
+        <div class="stops-row">
+          <div class="stop-pill" onclick="toggleStop(this)">1. Ул. Воина Шахова</div>
+          <div class="stop-pill" onclick="toggleStop(this)">2. Ул. им. Н. Г. Чернышевского</div>
+          <div class="stop-pill" onclick="toggleStop(this)">3. Ул. Павла Грабовского</div>
+          <div class="stop-pill" onclick="toggleStop(this)">4. Ул. Кэт Марсден</div>
+        </div>
+        <div class="key-fact-box">
+          <strong>💡 Ключевой факт для экскурсии:</strong> В XIX веке Вилюйск стал местом ссылки выдающихся писателей Н. Г. Чернышевского и П. А. Грабовского, а также местом гуманитарного подвига английской сестры милосердия Кэт Марсден.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Продукт исследовательской работы для НПК «Открытие» • 2026 г. • Нажмите на любую карточку, чтобы перевернуть её
+</footer>
+
+<script>
+const streetsData = [
+  // Герои войны
+  { street: "Ул. Героя Миронова", person: "Алексей Афанасьевич Миронов", cat: "hero", catName: "Герои войны", icon: "🎖️", fact: "Герой Советского Союза, легендарный снайпер Великой Отечественной войны. Отличился при форсировании реки Днепр." },
+  { street: "Ул. Героя Степанова", person: "Николай Саввич Степанов", cat: "hero", catName: "Герои войны", icon: "⭐", fact: "Герой Советского Союза, пулемётчик. Одним из первых переправился через реку Южный Буг и удерживал плацдарм." },
+  { street: "Ул. им. Н. А. Кондакова", person: "Николай Алексеевич Кондаков", cat: "hero", catName: "Герои войны", icon: "🔥", fact: "Герой Советского Союза, командир огневого взвода. Проявил мужество при форсировании реки Одер." },
+  { street: "Ул. А. П. Софронова", person: "Афанасий Петрович Софронов", cat: "hero", catName: "Герои войны", icon: "🛡️", fact: "Участник обороны Вилюйска в годы Гражданской войны, защитник родного края." },
+  { street: "Ул. В. И. Ленина / Пл. Победы", person: "Защитники Отечества", cat: "hero", catName: "Герои войны", icon: "🎗️", fact: "Центральная площадь Победы хранит память о воинах-вилюйчанах и 50-летии героической обороны города." },
+
+  // Наука, культура и просвещение
+  { street: "Ул. Профессора Кондакова", person: "Иван Лаврентьевич Кондаков", cat: "science", catName: "Наука и культура", icon: "🧪", fact: "Выдающийся учёный-химик родом из Вилюйска, впервые в мире получивший синтетический каучук." },
+  { street: "Ул. Марка Жиркова", person: "Марк Николаевич Жирков", cat: "science", catName: "Наука и культура", icon: "🎼", fact: "Первый профессиональный якутский композитор, автор первой якутской оперы «Ньургун Боотур»." },
+  { street: "Ул. И. М. Гоголева-Кындыл", person: "Иван Михайлович Гоголев — Кындыл", cat: "science", catName: "Наука и культура", icon: "📚", fact: "Народный поэт Якутии, прозаик и драматург, воспевший красоту родной вилюйской земли." },
+  { street: "Ул. К. С. Чиряева", person: "Константин Спиридонович Чиряев", cat: "science", catName: "Наука и культура", icon: "🏫", fact: "Заслуженный учитель, основатель Оросунского музея народной педагогики, выдающийся просветитель." },
+  { street: "Ул. П. Х. Староватова", person: "Пётр Хрисанфович Староватов", cat: "science", catName: "Наука и культура", icon: "💎", fact: "Герой Труда, учитель и краевед, предсказавший открытие алмазов в бассейне реки Вилюй." },
+  { street: "Ул. И. И. Барахова", person: "Исидор Никифорович Барахов", cat: "state", catName: "Государственные деятели", icon: "🏛️", fact: "Видный государственный и общественный деятель, один из основателей Якутской АССР." },
+
+  // Государственные деятели
+  { street: "Ул. С. М. Аржакова", person: "Степан Максимович Аржаков", cat: "state", catName: "Государственные деятели", icon: "📜", fact: "Выдающийся государственный деятель Якутии, уроженец Вилюйска, стоявший у истоков автономии республики." },
+  { street: "Ул. Г. И. Чиряева", person: "Гавриил Иосифович Чиряев", cat: "state", catName: "Государственные деятели", icon: "🏭", fact: "Крупный государственный руководитель Якутии, внёсший огромный вклад в развитие промышленности республики." },
+  { street: "Ул. М. К. Аммосова", person: "Максим Кирович Аммосов", cat: "state", catName: "Государственные деятели", icon: "🌟", fact: "Один из главных основателей государственности Якутии, соратник С. М. Аржакова и И. Н. Барахова." },
+  { street: "Ул. П. А. Ойунского", person: "Платон Алексеевич Ойунский", cat: "state", catName: "Государственные деятели", icon: "✒️", fact: "Основоположник якутской советской литературы, учёный и государственный деятель." },
+
+  // Первопроходцы и ссыльные
+  { street: "Ул. Воина Шахова", person: "Воин Шахов", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "🏰", fact: "Русский землепроходец XVII века, основавший в 1634 году Верхневилюйское зимовьё, положившее начало городу." },
+  { street: "Ул. им. Н. Г. Чернышевского", person: "Николай Гаврилович Чернышевский", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "🕯️", fact: "Известный русский писатель, философ и публицист, отбывавший политическую ссылку в Вилюйске более 11 лет." },
+  { street: "Ул. Павла Грабовского", person: "Павел Арсеньевич Грабовский", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "📖", fact: "Украинский поэт и переводчик, живший в ссылке в Вилюйске и переводивший стихи на якутскую тему." },
+  { street: "Ул. Кэт Марсден", person: "Кэт Марсден", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "❤️", fact: "Английская сестра милосердия, совершившая труднейшее путешествие в Вилюйск для помощи больным проказой." },
+  { street: "Ул. Октябрьская (Историческая)", person: "Старый Вилюйск", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "🧭", fact: "Одна из старейших улиц исторического центра, хранящая архитектуру и память купеческого и казачьего Вилюйска." }
+];
+
+const battleFacts = [
+  { text: "Изобрёл первый в мире синтетический каучук из спирта.", ans: "ivan" },
+  { text: "Получил звание Героя Советского Союза за форсирование реки Одер.", ans: "nikolay" },
+  { text: "В честь него названа Вилюйская гимназия.", ans: "ivan" },
+  { text: "В годы Великой Отечественной войны командовал огневым взводом.", ans: "nikolay" },
+  { text: "Был выдающимся учёным-химиком, родившимся в Вилюйске в 1857 году.", ans: "ivan" },
+  { text: "Его именем названа улица, входящая в маршрут «По следам Героев-земляков».", ans: "nikolay" }
+];
+
+const quizQuestions = [
+  { q: "Кто из вилюйских Героев Советского Союза отличился при форсировании реки Днепр?", opts: ["А. А. Миронов", "Н. С. Степанов", "Н. А. Кондаков", "И. Л. Кондаков"], ans: 0 },
+  { q: "Кто основал Верхневилюйское зимовьё в 1634 году?", opts: ["П. Х. Староватов", "Воин Шахов", "Н. Г. Чернышевский", "С. М. Аржаков"], ans: 1 },
+  { q: "Какая улица названа в честь первого профессионального якутского композитора?", opts: ["Ул. К. С. Чиряева", "Ул. И. М. Гоголева-Кындыл", "Ул. Марка Жиркова", "Ул. П. А. Ойунского"], ans: 2 },
+  { q: "Кто из английских сестёр милосердия приехала в Вилюйск спасать больных проказой?", opts: ["Кэт Марсден", "Мэри Смит", "Анна Павлова", "Елена Романова"], ans: 0 },
+  { q: "Кто предсказал открытие алмазов в бассейне реки Вилюй?", opts: ["И. Л. Кондаков", "П. Х. Староватов", "К. С. Чиряев", "Г. И. Чиряев"], ans: 1 },
+  { q: "При форсировании какой реки совершил подвиг Герой Советского Союза Н. С. Степанов?", opts: ["Днепр", "Одер", "Волга", "Южный Буг"], ans: 3 },
+  { q: "Какой известный русский писатель провёл в вилюйской ссылке более 11 лет?", opts: ["П. А. Грабовский", "Н. Г. Чернышевский", "А. С. Пушкин", "Л. Н. Толстой"], ans: 1 },
+  { q: "Кто из выдающихся государственных деятелей Якутии родился в Вилюйске?", opts: ["С. М. Аржаков", "Воин Шахов", "Кэт Марсден", "Марк Жирков"], ans: 0 },
+  { q: "Какое великое открытие сделал профессор Иван Лаврентьевич Кондаков?", opts: ["Открыл алмазы", "Изобрёл синтетический каучук", "Написал оперу", "Основал гимназию"], ans: 1 },
+  { q: "Кто создал Оросунский музей народной педагогики?", opts: ["И. М. Гоголев-Кындыл", "К. С. Чиряев", "М. Н. Жирков", "А. А. Миронов"], ans: 1 }
+];
+
+let score = 0;
+let learnedSet = new Set();
+let battleIdx = 0;
+let battleAnswered = false;
+let quizIdx = 0;
+let quizAnswered = false;
+
+function addScore(pts) {
+  score += pts;
+  document.getElementById("scoreVal").textContent = score;
+  updateRank();
+}
+
+function updateRank() {
+  const badge = document.getElementById("rankBadge");
+  if (score >= 150) badge.textContent = "👑 Мастер-историк Вилюйска";
+  else if (score >= 80) badge.textContent = "🧭 Знаток родного края";
+  else if (score >= 30) badge.textContent = "🔍 Юный исследователь";
+  else badge.textContent = "🌱 Новичок-следопыт";
+}
+
+function renderCards(filter = "all") {
+  const grid = document.getElementById("cardsGrid");
+  grid.innerHTML = "";
+  streetsData.forEach((item, index) => {
+    if (filter !== "all" && item.cat !== filter) return;
+    const isLearned = learnedSet.has(index);
+    const card = document.createElement("div");
+    card.className = "flip-card";
+    card.innerHTML = `
+      <div class="flip-card-inner">
+        <div class="flip-front ${item.cat}">
+          <div class="card-icon">${item.icon}</div>
+          <div class="card-street">${item.street}</div>
+          <div class="card-cat-tag">${item.catName}</div>
+          <div class="flip-hint">${isLearned ? "✅ Изучено! Нажми ещё" : "👆 Нажми, чтобы узнать"}</div>
+        </div>
+        <div class="flip-back ${item.cat}">
+          <div class="person-name">${item.person}</div>
+          <div class="person-fact">${item.fact}</div>
+          <div class="learned-badge">+5 звёзд за изучение</div>
+        </div>
+      </div>
+    `;
+    card.onclick = () => {
+      card.classList.toggle("flipped");
+      if (!learnedSet.has(index)) {
+        learnedSet.add(index);
+        document.getElementById("learnedVal").textContent = learnedSet.size;
+        addScore(5);
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+function filterCards(cat, btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCards(cat);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function loadBattle() {
+  battleAnswered = false;
+  document.getElementById("battleFact").textContent = battleFacts[battleIdx].text;
+  document.getElementById("battleFeedback").textContent = "";
+  document.getElementById("btnIvan").className = "choice-card";
+  document.getElementById("btnNikolay").className = "choice-card";
+}
+
+function checkBattle(choice) {
+  if (battleAnswered) return;
+  battleAnswered = true;
+  const correct = battleFacts[battleIdx].ans;
+  const fb = document.getElementById("battleFeedback");
+  if (choice === correct) {
+    fb.textContent = "🎉 Верно! Отличная работа (+10 звёзд)!";
+    fb.style.color = "#16a34a";
+    addScore(10);
+    document.getElementById(choice === "ivan" ? "btnIvan" : "btnNikolay").classList.add("correct");
+  } else {
+    fb.textContent = "❌ Не совсем так! Попробуй запомнить этот факт.";
+    fb.style.color = "#dc2626";
+    document.getElementById(choice === "ivan" ? "btnIvan" : "btnNikolay").classList.add("wrong");
+    document.getElementById(correct === "ivan" ? "btnIvan" : "btnNikolay").classList.add("correct");
+  }
+}
+
+function nextBattle() {
+  battleIdx = (battleIdx + 1) % battleFacts.length;
+  loadBattle();
+}
+
+function loadQuiz() {
+  quizAnswered = false;
+  const qObj = quizQuestions[quizIdx];
+  document.getElementById("quizProgress").textContent = `Вопрос ${quizIdx + 1} из ${quizQuestions.length}`;
+  document.getElementById("quizQuestion").textContent = qObj.q;
+  document.getElementById("quizFeedback").textContent = "";
+  const optsDiv = document.getElementById("quizOptions");
+  optsDiv.innerHTML = "";
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt;
+    btn.onclick = () => checkQuiz(i, btn);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function checkQuiz(idx, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = quizQuestions[quizIdx].ans;
+  const allBtns = document.querySelectorAll(".opt-btn");
+  const fb = document.getElementById("quizFeedback");
+  if (idx === correct) {
+    btn.classList.add("correct");
+    fb.textContent = "🌟 Правильно! +10 звёзд в копилку!";
+    fb.style.color = "#16a34a";
+    addScore(10);
+  } else {
+    btn.classList.add("wrong");
+    allBtns[correct].classList.add("correct");
+    fb.textContent = "💡 Ошибка! Правильный ответ подсвечен зелёным.";
+    fb.style.color = "#dc2626";
+  }
+}
+
+function nextQuiz() {
+  quizIdx = (quizIdx + 1) % quizQuestions.length;
+  loadQuiz();
+}
+
+function toggleStop(el) {
+  if (!el.classList.contains("visited")) {
+    el.classList.add("visited");
+    el.textContent = "✅ " + el.textContent;
+    addScore(5);
+  }
+}
+
+renderCards();
+loadBattle();
+loadQuiz();
+</script>
+</body>
+</html>

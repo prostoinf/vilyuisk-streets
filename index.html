@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Улицы Вилюйска в именах и лицах — Краеведческий веб-тренажёр</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --accent: #f59e0b;
+    --hero: #ef4444;
+    --science: #0ea5e9;
+    --state: #10b981;
+    --pioneer: #8b5cf6;
+    --citizen: #ec4899;
+    --text: #1e293b;
+    --muted: #64748b;
+    --card-bg: #ffffff;
+    --shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.14), 0 8px 10px -6px rgba(37, 99, 235, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #ede9fe 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding-bottom: 48px;
+  }
+
+  header {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7);
+    color: white;
+    padding: 28px 16px 36px;
+    text-align: center;
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+    box-shadow: 0 10px 25px rgba(30, 58, 138, 0.25);
+  }
+
+  .badge-school {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    backdrop-filter: blur(4px);
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+
+  header p {
+    font-size: 1.02rem;
+    opacity: 0.95;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .score-bar {
+    margin: -22px auto 24px;
+    background: white;
+    border-radius: 22px;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 10;
+  }
+
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .rank-badge {
+    background: #fef3c7;
+    color: #b45309;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    border: 2px solid #f59e0b;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .tab-btn {
+    background: white;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tab-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary-dark);
+  }
+
+  .section {
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .controls-panel {
+    background: white;
+    padding: 18px;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    font-size: 1rem;
+    margin-bottom: 14px;
+    outline: none;
+    transition: 0.2s;
+  }
+
+  .search-box:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .filter-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 0.88rem;
+  }
+
+  .filter-btn.active[data-cat="all"] { background: #334155; color: white; border-color: #334155; }
+  .filter-btn.active[data-cat="hero"] { background: var(--hero); color: white; border-color: var(--hero); }
+  .filter-btn.active[data-cat="science"] { background: var(--science); color: white; border-color: var(--science); }
+  .filter-btn.active[data-cat="state"] { background: var(--state); color: white; border-color: var(--state); }
+  .filter-btn.active[data-cat="pioneer"] { background: var(--pioneer); color: white; border-color: var(--pioneer); }
+  .filter-btn.active[data-cat="citizen"] { background: var(--citizen); color: white; border-color: var(--citizen); }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .flip-card {
+    background: transparent;
+    height: 270px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-front, .flip-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 22px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+
+  .flip-front {
+    background: white;
+    border-top: 8px solid var(--primary);
+  }
+
+  .flip-front.hero { border-top-color: var(--hero); }
+  .flip-front.science { border-top-color: var(--science); }
+  .flip-front.state { border-top-color: var(--state); }
+  .flip-front.pioneer { border-top-color: var(--pioneer); }
+  .flip-front.citizen { border-top-color: var(--citizen); }
+
+  .card-icon {
+    font-size: 2.6rem;
+    margin-bottom: 10px;
+  }
+
+  .card-street {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .card-cat-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: var(--muted);
+  }
+
+  .flip-hint {
+    margin-top: auto;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .flip-back {
+    color: white;
+    transform: rotateY(180deg);
+    justify-content: space-between;
+  }
+
+  .flip-back.hero { background: linear-gradient(145deg, #b91c1c, #ef4444); }
+  .flip-back.science { background: linear-gradient(145deg, #0369a1, #0ea5e9); }
+  .flip-back.state { background: linear-gradient(145deg, #047857, #10b981); }
+  .flip-back.pioneer { background: linear-gradient(145deg, #6d28d9, #8b5cf6); }
+  .flip-back.citizen { background: linear-gradient(145deg, #be185d, #ec4899); }
+
+  .person-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 6px;
+    width: 100%;
+  }
+
+  .person-years {
+    font-size: 0.82rem;
+    opacity: 0.9;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .person-fact {
+    font-size: 0.9rem;
+    line-height: 1.38;
+    margin: 6px 0;
+  }
+
+  .learned-badge {
+    background: rgba(255,255,255,0.22);
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .enc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .enc-card {
+    background: white;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    border-top: 8px solid var(--primary);
+  }
+
+  .enc-card.c1 { border-top-color: var(--hero); }
+  .enc-card.c2 { border-top-color: var(--state); }
+  .enc-card.c3 { border-top-color: var(--accent); }
+  .enc-card.c4 { border-top-color: var(--pioneer); }
+
+  .enc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .enc-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .enc-count {
+    background: #eff6ff;
+    color: var(--primary-dark);
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+
+  .enc-desc {
+    font-size: 0.94rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.45;
+  }
+
+  .enc-list {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .stats-banner {
+    background: white;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    text-align: center;
+  }
+
+  .stat-box {
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 16px;
+    border: 2px solid #e2e8f0;
+  }
+
+  .stat-num {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .game-box {
+    background: white;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .game-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--primary-dark);
+  }
+
+  .game-subtitle {
+    color: var(--muted);
+    margin-bottom: 18px;
+    font-size: 0.98rem;
+  }
+
+  .fact-display {
+    background: #f8fafc;
+    border: 3px dashed #93c5fd;
+    border-radius: 18px;
+    padding: 22px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    min-height: 105px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+  }
+
+  .opt-btn.correct { background: #22c55e; color: white; border-color: #16a34a; }
+  .opt-btn.wrong { background: #ef4444; color: white; border-color: #dc2626; }
+
+  .feedback-msg {
+    font-weight: 700;
+    font-size: 1.02rem;
+    min-height: 28px;
+    margin: 12px 0;
+  }
+
+  .action-btn {
+    background: linear-gradient(120deg, #f59e0b, #d97706);
+    color: white;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 16px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    transition: 0.2s;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 38px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge-school">МБОУ «Вилюйская гимназия им. И.Л. Кондакова» • Исследовательская работа • 2026 г.</div>
+  <h1>🗺️ Улицы Вилюйска в именах и лицах</h1>
+  <p>Интерактивный краеведческий веб-тренажёр и справочник по 98 адресным объектам родного города</p>
+</header>
+
+<div class="container">
+  <div class="score-bar">
+    <div class="score-item">⭐ Звёзды знаний: <span id="scoreVal">0</span></div>
+    <div class="score-item">🃏 Изучено карточек: <span id="learnedVal">0</span> / <span id="totalCardsVal">0</span></div>
+    <div class="rank-badge" id="rankBadge">🌱 Новичок-следопыт</div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('cards', this)">🃏 1. Карточки-перевёртыши</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">🎯 2. Викторина и проверка</button>
+    <button class="tab-btn" onclick="switchTab('encyclopedia', this)">📚 3. Справочник (98 объектов)</button>
+  </div>
+
+  <!-- РАЗДЕЛ 1: КАРТОЧКИ-ПЕРЕВЕРТЫШИ -->
+  <div id="cards" class="section active">
+    <div class="controls-panel">
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск по названию улицы или фамилии (например: Шахов, Марсден, Жирков)..." oninput="renderCards()">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-cat="all" onclick="filterCards('all', this)">Все категории</button>
+        <button class="filter-btn" data-cat="hero" onclick="filterCards('hero', this)">🎖️ Герои ВОВ и Гражданской войны</button>
+        <button class="filter-btn" data-cat="science" onclick="filterCards('science', this)">🔬 Учёные, педагоги, культура</button>
+        <button class="filter-btn" data-cat="state" onclick="filterCards('state', this)">🏛️ Государственные деятели</button>
+        <button class="filter-btn" data-cat="pioneer" onclick="filterCards('pioneer', this)">📜 Первопроходцы и ссыльные</button>
+        <button class="filter-btn" data-cat="citizen" onclick="filterCards('citizen', this)">🌟 Почётные граждане и писатели</button>
+      </div>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- РАЗДЕЛ 2: ВИКТОРИНА -->
+  <div id="quiz" class="section">
+    <div class="game-box">
+      <div class="game-title">🎯 Краеведческая викторина</div>
+      <div class="game-subtitle">Проверь свои знания! В тесте 15 вопросов по истории улиц Вилюйска.</div>
+      <div class="game-subtitle" id="quizProgress">Вопрос 1 из 15</div>
+      <div class="fact-display" id="quizQuestion">Загрузка вопроса...</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="feedback-msg" id="quizFeedback"></div>
+      <button class="action-btn" onclick="nextQuiz()">Следующий вопрос →</button>
+    </div>
+  </div>
+
+  <!-- РАЗДЕЛ 3: СПРАВОЧНИК 98 ОБЪЕКТОВ -->
+  <div id="encyclopedia" class="section">
+    <div class="stats-banner">
+      <div class="stat-box"><div class="stat-num">98</div><div class="stat-label">Всего адресных объектов</div></div>
+      <div class="stat-box"><div class="stat-num">75</div><div class="stat-label">Улиц города</div></div>
+      <div class="stat-box"><div class="stat-num">12</div><div class="stat-label">Переулков</div></div>
+      <div class="stat-box"><div class="stat-num">3</div><div class="stat-label">Площади</div></div>
+      <div class="stat-box"><div class="stat-num">8</div><div class="stat-label">Скверов</div></div>
+    </div>
+
+    <div class="enc-grid">
+      <div class="enc-card c1">
+        <div class="enc-header">
+          <div class="enc-title">1. Именные (антропонимические)</div>
+          <div class="enc-count">51 объект (52,0%)</div>
+        </div>
+        <div class="enc-desc">Названы в честь выдающихся людей, внёсших вклад в историю России, Якутии и Вилюйского улуса (включая именные переулки).</div>
+        <div class="enc-list">
+          <strong>Примеры:</strong> ул. Героя Миронова, ул. Героя Степанова, ул. им. Н. А. Кондакова, ул. Профессора Кондакова, ул. Марка Жиркова (и 1-й, 2-й пер.), ул. А. Е. Кулаковского (и пер.), ул. Шахова, ул. им. Н. Г. Чернышевского, ул. Грабовского, ул. им. Кэт Марсден, ул. Иона Попова, ул. Аммосова, ул. Степана Аржакова, ул. им. Исидора Барахова, ул. им. Николаева М. Е., ул. Г. И. Чиряева, ул. Староватова, ул. Романа Дмитриева и др.
+        </div>
+      </div>
+
+      <div class="enc-card c2">
+        <div class="enc-header">
+          <div class="enc-title">2. Природно-географические</div>
+          <div class="enc-count">20 объектов (20,4%)</div>
+        </div>
+        <div class="enc-desc">Отражают особенности местного ландшафта, сосновых боров, озёр, урочищ и расположения города вдоль реки Вилюй.</div>
+        <div class="enc-list">
+          <strong>Полный перечень примеров из справочника:</strong> ул. Вилюйская, ул. Набережная (одна из старейших, известна с 1871 г.), ул. Озёрная, ул. Сосновая, ул. Лесная, ул. Песчаная, ул. Восточная, ул. Полевая, ул. Кэлтэгэй, ул. Хомустахская, ул. Оруктахская, ул. Хохочой (историческая улица начала XX в.), ул. Якутская, ул. Алмазная, ул. Крымская.
+        </div>
+      </div>
+
+      <div class="enc-card c3">
+        <div class="enc-header">
+          <div class="enc-title">3. Историко-символические</div>
+          <div class="enc-count">15 объектов (15,3%)</div>
+        </div>
+        <div class="enc-desc">Связаны с историческими событиями, памятными датами XX века и юбилеями Победы и обороны города.</div>
+        <div class="enc-list">
+          <strong>Перечень из справочника:</strong> ул. Октябрьская (до революции — Якутская), ул. Советская, ул. Комсомольская (до революции — Кладбищенская), ул. Пионерская, ул. Молодёжная, ул. 50 лет Обороны города (в честь обороны Вилюйска в 1922 г.), ул. 9 Мая, ул. 50 лет Победы (и пер.), ул. 70 лет Победы, ул. 75 лет Победы, ул. Мира (до революции — Расторгуевская), ул. Дружбы (и пер.), ул. Интернациональная (и пер.), ул. Юбилейная, Площадь Победы, сквер им. 50-летия Октября.
+        </div>
+      </div>
+
+      <div class="enc-card c4">
+        <div class="enc-header">
+          <div class="enc-title">4. Профессиональные и бытовые</div>
+          <div class="enc-count">12 объектов (12,3%)</div>
+        </div>
+        <div class="enc-desc">Отражают труд жителей города, основные отрасли хозяйства Вилюйского района и особенности застройки.</div>
+        <div class="enc-list">
+          <strong>Перечень из справочника:</strong> ул. Казачья (в честь енисейских казаков-землепроходцев 1634 г.), ул. Газовиков, ул. Энергетиков, ул. Строителей, ул. Геологов, ул. Лесников, ул. Героев Труда, ул. Колодезная, ул. Колхозная, ул. Ипподромная, ул. Дизельная, ул. Черканова.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Цифровой краеведческий комплекс • МБОУ «Вилюйская гимназия им. И.Л. Кондакова» • 2026 г. • Нажмите на карточку, чтобы узнать биографию
+</footer>
+
+<script>
+const cardsData = [
+  // Герои ВОВ и Гражданской войны
+  { street: "Ул. Героя Миронова", person: "Алексей Афанасьевич Миронов", years: "1912–1945", cat: "hero", catName: "Герои войны", icon: "🎖️", fact: "Герой Советского Союза, прославленный снайпер Великой Отечественной войны, уничтоживший 129 солдат и офицеров противника." },
+  { street: "Ул. Героя Степанова", person: "Николай Саввич Степанов", years: "1923–1992", cat: "hero", catName: "Герои войны", icon: "⭐", fact: "Герой Советского Союза, пулемётчик, отличившийся при форсировании реки Южный Буг в 1944 году." },
+  { street: "Ул. им. Н. А. Кондакова", person: "Николай Алексеевич Кондаков", years: "1920–1979", cat: "hero", catName: "Герои войны", icon: "🔥", fact: "Герой Советского Союза, артиллерист, отличившийся при форсировании реки Одер в 1945 году." },
+  { street: "Ул. Гуляева", person: "Дмитрий Алексеевич Гуляев", years: "1917–1943", cat: "hero", catName: "Герои войны", icon: "🎯", fact: "Прославленный снайпер Великой Отечественной войны, уроженец Вилюйского района." },
+  { street: "Ул. и пер. Партизана Семёнова", person: "Иван Семёнов", years: "Участник событий 1922 г.", cat: "hero", catName: "Герои войны", icon: "🛡️", fact: "Боец отряда красных партизан, участник героической обороны Вилюйска в 1922 году." },
+  { street: "Ул. Каландарашвили", person: "Нестор Александрович Каландарашвили", years: "1876–1922", cat: "hero", catName: "Герои войны", icon: "⚔️", fact: "Командующий вооружёнными силами Якутской области и Северного края в 1922 году." },
+  { street: "Ул. Чапаева, пер. Чапаева, ул. Щорса", person: "В. И. Чапаев и Н. А. Щорс", years: "1887–1919 / 1895–1919", cat: "hero", catName: "Герои войны", icon: "🚩", fact: "Известные командиры дивизий времён Гражданской войны." },
+  { street: "Ул. им. Дмитрия Михайлова", person: "Дмитрий Михайлов", years: "XX век", cat: "hero", catName: "Герои войны", icon: "🎗️", fact: "Герой Гражданской войны и уважаемый труженик Вилюйского улуса." },
+
+  // Учёные, педагоги, деятели культуры и искусства
+  { street: "Ул. Профессора Кондакова", person: "Иван Лаврентьевич Кондаков", years: "1857–1931", cat: "science", catName: "Наука и культура", icon: "🧪", fact: "Выдающийся химик, уроженец Вилюйска, впервые в мире получивший синтетический каучук в 1899 году. Его имя носит Вилюйская гимназия." },
+  { street: "Ул. и пер. Марка Жиркова", person: "Марк Николаевич Жирков", years: "1892–1951", cat: "science", catName: "Наука и культура", icon: "🎼", fact: "Первый якутский профессиональный композитор, автор первых национальных опер «Ньургун Боотур» и «Сыгый Кырынаастыыр»." },
+  { street: "Ул. И. М. Гоголева-Кындыл", person: "Иван Михайлович Гоголев (Кындыл)", years: "1930–1998", cat: "science", catName: "Наука и культура", icon: "📚", fact: "Народный поэт Якутии, прозаик и драматург, воспевший родную вилюйскую землю." },
+  { street: "Ул. и пер. А. Е. Кулаковского", person: "Алексей Елисеевич Кулаковский", years: "1877–1926", cat: "science", catName: "Наука и культура", icon: "✒️", fact: "Основоположник якутской литературы, просветитель и исследователь, работавший учителем в Вилюйске." },
+  { street: "Ул. им. П. А. Ойунского", person: "Платон Алексеевич Ойунский", years: "1893–1939", cat: "science", catName: "Наука и культура", icon: "📖", fact: "Основоположник якутской советской литературы, учёный и выдающийся общественный деятель." },
+  { street: "Ул. Иона Попова", person: "Ион Васильевич Попов", years: "1874–1945", cat: "science", catName: "Наука и культура", icon: "🎨", fact: "Один из первых профессиональных художников, фотографов и этнографов Якутии." },
+  { street: "Ул. Братьев Каратаевых", person: "Братья Каратаевы (в т.ч. В. О. Каратаев)", years: "XIX–XX вв.", cat: "science", catName: "Наука и культура", icon: "🎶", fact: "Знаменитые вилюйские народные певцы и сказители-олонхосуты (В. О. Каратаев — Ырыа Дыгыйар)." },
+  { street: "Ул. Учителя Донского", person: "Геннадий Семёнович Донской", years: "1917–1996", cat: "science", catName: "Наука и культура", icon: "🎓", fact: "Заслуженный учитель ЯАССР, участник Великой Отечественной войны, почётный гражданин Вилюйского улуса." },
+  { street: "Ул. им. Михаила Алексеева", person: "Михаил Андреевич Алексеев", years: "1917–1995", cat: "science", catName: "Наука и культура", icon: "📐", fact: "Народный учитель СССР, основатель первой в Якутии школы с углублённым изучением физики и математики." },
+  { street: "Ул. и пер. Синеглазовой", person: "Вера Семёновна Синеглазова", years: "Участница событий 1921 г.", cat: "science", catName: "Наука и культура", icon: "🌟", fact: "Участница революционного движения и Гражданской войны в Якутии, секретарь Вилюйского укома в 1921 г." },
+
+  // Государственные и политические деятели
+  { street: "Ул. Аммосова, С. Аржакова, И. Барахова", person: "М. К. Аммосов, С. М. Аржаков, И. Н. Барахов", years: "1897–1942", cat: "state", catName: "Государственные деятели", icon: "🏛️", fact: "Выдающиеся государственные деятели, стоявшие у истоков образования Якутской АССР (С. М. Аржаков — уроженец Вилюйска)." },
+  { street: "Ул. Ильи Винокурова", person: "Илья Егорович Винокуров", years: "1896–1957", cat: "state", catName: "Государственные деятели", icon: "🤝", fact: "Государственный деятель Якутии, организовавший спасение населения республики от голода в годы Великой Отечественной войны." },
+  { street: "Ул. им. Николаева М. Е.", person: "Михаил Ефимович Николаев", years: "1937–2023", cat: "state", catName: "Государственные деятели", icon: "🌟", fact: "Первый Президент Республики Саха (Якутия), внёсший огромный вклад в развитие образования и науки." },
+  { street: "Ул. Г. И. Чиряева", person: "Гавриил Иосифович Чиряев", years: "1925–1982", cat: "state", catName: "Государственные деятели", icon: "🏛️", fact: "Государственный и политический деятель Якутии, первый секретарь Якутского обкома КПСС. По данным краеведческого портала, в 1995 г. улица Калинина переименована в улицу имени Г. И. Чиряева." },
+  { street: "Ул. и пер. Ленина", person: "Владимир Ильич Ленин", years: "1870–1924", cat: "state", catName: "Государственные деятели", icon: "📜", fact: "Переименована в 1924 году (до 1924 г. называлась Большая, затем Бульварная)." },
+  { street: "Ул. Кирова, Калинина, Орджоникидзе, Крупской", person: "Государственные и партийные деятели", years: "XX век", cat: "state", catName: "Государственные деятели", icon: "🏢", fact: "Названы в честь советских государственных и партийных деятелей С. М. Кирова, М. И. Калинина, Г. К. Орджоникидзе, Н. К. Крупской и Н. А. Скрыпника. По данным краеведческого портала, в 1995 г. улица Калинина переименована в улицу имени Г. И. Чиряева." },
+
+  // Первопроходцы, исследователи и политические ссыльные
+  { street: "Ул. Шахова", person: "Воин Фаддеевич Шахов", years: "XVII век", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "🏰", fact: "Енисейский сын боярский, возглавивший отряд казаков-землепроходцев, основавших Вилюйское зимовьё в 1634 году." },
+  { street: "Ул. им. Муравьёва-Апостола", person: "Матвей Иванович Муравьёв-Апостол", years: "1793–1886", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "🕯️", fact: "Декабрист, отбывавший политическую ссылку в Вилюйске в 1827–1829 годах." },
+  { street: "Ул. им. Н. Г. Чернышевского", person: "Николай Гаврилович Чернышевский", years: "1828–1889", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "✍️", fact: "Известный русский писатель и философ, отбывавший ссылку в Вилюйском остроге в 1872–1883 гг. (до революции улица называлась Полицейской)." },
+  { street: "Ул. Грабовского", person: "Павел Арсеньевич Грабовский", years: "1864–1902", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "🌿", fact: "Украинский поэт-демократ и переводчик, отбывавший политическую ссылку в Вилюйске в 1894–1896 годах." },
+  { street: "Ул. им. Кэт Марсден", person: "Кэт Марсден", years: "1859–1931", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "❤️", fact: "Английская сестра милосердия, организовавшая в 1891–1892 гг. помощь больным лепрой в Вилюйском округе." },
+  { street: "Ул. Свидерского", person: "Станислав Иеронимович Свидерский", years: "1887–1966", cat: "pioneer", catName: "Первопроходцы и ссыльные", icon: "🧭", fact: "Политссыльный, участник революционного движения, работал в Вилюйске директором детского дома." },
+
+  // Писатели, космонавты и почётные граждане
+  { street: "Ул. Староватова", person: "Пётр Хрисанфович Староватов", years: "1873–1957", cat: "citizen", catName: "Почётные граждане и писатели", icon: "💎", fact: "Первый Герой Труда Якутии, учитель, краевед и основатель Вилюйского краеведческого музея." },
+  { street: "Ул. Романа Дмитриева", person: "Роман Михайлович Дмитриев", years: "1949–2010", cat: "citizen", catName: "Почётные граждане и писатели", icon: "🥇", fact: "Легендарный якутский борец, олимпийский чемпион 1972 года по вольной борьбе." },
+  { street: "Ул. Пушкина, Горького, Гагарина", person: "А. С. Пушкин, М. Горький, Ю. А. Гагарин", years: "Классики и первооткрыватель космоса", cat: "citizen", catName: "Почётные граждане и писатели", icon: "🚀", fact: "Названы в честь великого русского поэта А. С. Пушкина (также 1-й и 2-й пер.), писателя М. Горького и первого космонавта Ю. А. Гагарина." },
+  { street: "Ул. П. П. Бородина, Ф. Бубякина, В. Г. Румянцева", person: "Почётные граждане Вилюйска", years: "XX–XXI вв.", cat: "citizen", catName: "Почётные граждане и писатели", icon: "🏅", fact: "Улицы в честь почётных граждан и заслуженных работников города и улуса: П. П. Бородина, Ф. Бубякина, В. Г. Румянцева, К. Корякина, Тартыева, Герасимова, Е. М. Никифорова, Н. С. Таппагарова, К. К. Окоёмова, Д. Макарова." }
+];
+
+const allQuizQuestions = [
+  { q: "Чем прославилась Кэт Марсден, в честь которой названа улица им. Кэт Марсден?", opts: ["Английская сестра милосердия, помогавшая больным лепрой в 1891–1892 гг.", "Первая учительница Вилюйской гимназии", "Участница обороны Вилюйска в 1922 году", "Известная якутская поэтесса"], ans: 0 },
+  { q: "Кто такой Павел Арсеньевич Грабовский, чьим именем названа улица Грабовского?", opts: ["Русский землепроходец XVII века", "Украинский поэт-демократ, отбывавший ссылку в Вилюйске в 1894–1896 гг.", "Первый профессиональный композитор Якутии", "Герой Советского Союза"], ans: 1 },
+  { q: "Кем был Воин Фаддеевич Шахов, чьим именем названа улица Шахова?", opts: ["Енисейский сын боярский, основавший Вилюйское зимовьё в 1634 г.", "Декабрист, сосланный в Вилюйск", "Первый Герой Труда Якутии", "Народный поэт Якутии"], ans: 0 },
+  { q: "Какое отношение Николай Гаврилович Чернышевский имеет к городу Вилюйску?", opts: ["Родился и вырос в Вилюйске", "Писатель и философ, отбывавший ссылку в Вилюйском остроге в 1872–1883 гг.", "Основал Вилюйский краеведческий музей", "Был первым главой города"], ans: 1 },
+  { q: "Кем был Ион Васильевич Попов, в честь которого названа улица Иона Попова?", opts: ["Командир отряда красных партизан", "Один из первых профессиональных художников, фотографов и этнографов Якутии", "Изобретатель синтетического каучука", "Олимпийский чемпион по вольной борьбе"], ans: 1 },
+  { q: "Сколько всего адресных объектов входит в состав города Вилюйска согласно исследованию?", opts: ["51 объект", "75 объектов", "98 объектов (75 улиц, 12 переулков, 3 площади, 8 скверов)", "120 объектов"], ans: 2 },
+  { q: "Какую долю всех адресных объектов Вилюйска составляют именные (антропонимические) объекты?", opts: ["51 объект (52,0%)", "20 объектов (20,4%)", "15 объектов (15,3%)", "12 объектов (12,3%)"], ans: 0 },
+  { q: "Кто из вилюйских Героев Советского Союза был прославленным снайпером, уничтожившим 129 солдат и офицеров противника?", opts: ["Николай Саввич Степанов", "Алексей Афанасьевич Миронов", "Николай Алексеевич Кондаков", "Дмитрий Алексеевич Гуляев"], ans: 1 },
+  { q: "При форсировании какой реки в 1944 году отличился пулемётчик, Герой Советского Союза Н. С. Степанов?", opts: ["Днепр", "Одер", "Южный Буг", "Волга"], ans: 2 },
+  { q: "Какое научное открытие сделал уроженец Вилюйска, профессор Иван Лаврентьевич Кондаков в 1899 году?", opts: ["Впервые в мире получил синтетический каучук", "Открыл месторождение алмазов", "Составил первый словарь якутского языка", "Изобрёл радиоприёмник"], ans: 0 },
+  { q: "Кто стал первым якутским профессиональным композитором и автором оперы «Ньургун Боотур»?", opts: ["С. М. Аржаков", "Марк Николаевич Жирков", "И. М. Гоголев-Кындыл", "П. А. Ойунский"], ans: 1 },
+  { q: "Какой пост занимал Гавриил Иосифович Чиряев, чьё имя носит улица в Вилюйске?", opts: ["Первый Президент Республики Саха (Якутия)", "Первый секретарь Якутского обкома КПСС", "Председатель Совнаркома ЯАССР", "Народный комиссар просвещения Якутской АССР"], ans: 1 },
+  { q: "Кто был первым Героем Труда Якутии и основателем Вилюйского краеведческого музея?", opts: ["Пётр Хрисанфович Староватов", "Степан Максимович Аржаков", "Роман Михайлович Дмитриев", "Матвей Иванович Муравьёв-Апостол"], ans: 0 },
+  { q: "Как до революции называлась улица им. Н. Г. Чернышевского?", opts: ["Большая", "Полицейская", "Якутская", "Расторгуевская"], ans: 1 },
+  { q: "Какая улица названа в честь олимпийского чемпиона 1972 года по вольной борьбе?", opts: ["Ул. Романа Дмитриева", "Ул. Гуляева", "Ул. Казачья", "Ул. Ипподромная"], ans: 0 }
+];
+
+let score = 0;
+let learnedSet = new Set();
+let currentCat = "all";
+let activeQuizList = [...allQuizQuestions];
+let quizIdx = 0;
+let quizAnswered = false;
+
+document.getElementById("totalCardsVal").textContent = cardsData.length;
+
+function addScore(pts) {
+  score += pts;
+  document.getElementById("scoreVal").textContent = score;
+  updateRank();
+}
+
+function updateRank() {
+  const badge = document.getElementById("rankBadge");
+  if (score >= 180) badge.textContent = "👑 Почётный знаток Вилюйска";
+  else if (score >= 100) badge.textContent = "🧭 Мастер краеведения";
+  else if (score >= 40) badge.textContent = "🔍 Юный исследователь";
+  else badge.textContent = "🌱 Новичок-следопыт";
+}
+
+function renderCards() {
+  const grid = document.getElementById("cardsGrid");
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  grid.innerHTML = "";
+
+  cardsData.forEach((item, index) => {
+    if (currentCat !== "all" && item.cat !== currentCat) return;
+    if (query && !item.street.toLowerCase().includes(query) && !item.person.toLowerCase().includes(query) && !item.fact.toLowerCase().includes(query)) return;
+
+    const isLearned = learnedSet.has(index);
+    const card = document.createElement("div");
+    card.className = "flip-card";
+    card.innerHTML = `
+      <div class="flip-card-inner">
+        <div class="flip-front ${item.cat}">
+          <div class="card-icon">${item.icon}</div>
+          <div class="card-street">${item.street}</div>
+          <div class="card-cat-tag">${item.catName}</div>
+          <div class="flip-hint">${isLearned ? "✅ Изучено! Нажми, чтобы повторить" : "👆 Нажми, чтобы перевернуть"}</div>
+        </div>
+        <div class="flip-back ${item.cat}">
+          <div>
+            <div class="person-name">${item.person}</div>
+            <div class="person-years">${item.years}</div>
+          </div>
+          <div class="person-fact">${item.fact}</div>
+          <div class="learned-badge">+5 звёзд знаний</div>
+        </div>
+      </div>
+    `;
+    card.onclick = () => {
+      card.classList.toggle("flipped");
+      if (!learnedSet.has(index)) {
+        learnedSet.add(index);
+        document.getElementById("learnedVal").textContent = learnedSet.size;
+        addScore(5);
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+function filterCards(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCards();
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function loadQuiz() {
+  quizAnswered = false;
+  const qObj = activeQuizList[quizIdx];
+  document.getElementById("quizProgress").textContent = `Вопрос ${quizIdx + 1} из ${activeQuizList.length}`;
+  document.getElementById("quizQuestion").textContent = qObj.q;
+  document.getElementById("quizFeedback").textContent = "";
+  const optsDiv = document.getElementById("quizOptions");
+  optsDiv.innerHTML = "";
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt;
+    btn.onclick = () => checkQuiz(i, btn);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function checkQuiz(idx, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = activeQuizList[quizIdx].ans;
+  const allBtns = document.querySelectorAll(".opt-btn");
+  const fb = document.getElementById("quizFeedback");
+
+  if (idx === correct) {
+    btn.classList.add("correct");
+    fb.textContent = "🌟 Отлично! Правильный ответ (+10 звёзд знаний)!";
+    fb.style.color = "#16a34a";
+    addScore(10);
+  } else {
+    btn.classList.add("wrong");
+    allBtns[correct].classList.add("correct");
+    fb.textContent = "💡 Не совсем так! Правильный ответ выделен зелёным цветом.";
+    fb.style.color = "#dc2626";
+  }
+}
+
+function nextQuiz() {
+  quizIdx = (quizIdx + 1) % activeQuizList.length;
+  loadQuiz();
+}
+
+renderCards();
+loadQuiz();
+</script>
+</body>
+</html>
